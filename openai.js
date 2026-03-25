@@ -17,6 +17,20 @@ export async function sendCUARequest({
 }) {
   const input = [...messages];
 
+  // On the first turn, attach the current screenshot to the latest user message.
+  if (!callId && !previousResponseId && screenshotBase64) {
+    for (let i = input.length - 1; i >= 0; i -= 1) {
+      const item = input[i];
+      if (item?.role === "user" && Array.isArray(item.content)) {
+        item.content.push({
+          type: "input_image",
+          image_url: `data:image/png;base64,${screenshotBase64}`,
+        });
+        break;
+      }
+    }
+  }
+
   // If responding to a computer_call, attach a screenshot along with any safety checks
   if (callId && screenshotBase64) {
     const outputItem = {
@@ -34,7 +48,7 @@ export async function sendCUARequest({
   }
 
   return openai.responses.create({
-    model: "computer-use-preview",
+    model: "computer-use-preview-2025-03-11",
     previous_response_id: previousResponseId || undefined,
     tools: [{
       type: "computer_use_preview",
@@ -44,7 +58,7 @@ export async function sendCUARequest({
     }],
     input,
     store: true,
-    reasoning: { generate_summary: "concise" },
+    reasoning: { summary: "concise" },
     truncation: "auto",
   });
 }

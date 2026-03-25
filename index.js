@@ -113,7 +113,10 @@ async function main() {
   `;
 
   let previousResponseId;
-  let messages = [{ role: "system", content: initialSystemText }];
+  let messages = [{
+    role: "system",
+    content: [{ type: "input_text", text: initialSystemText }],
+  }];
 
   while (true) {
     
@@ -132,7 +135,10 @@ async function main() {
       break;
     }
 
-    messages.push({ role: "user", content: userInput });
+    messages.push({
+      role: "user",
+      content: [{ type: "input_text", text: userInput }],
+    });
 
     const screenshotBase64 = await getScreenshotAsBase64(page);
 
